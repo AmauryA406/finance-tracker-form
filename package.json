@@ -1,0 +1,16 @@
+{
+  "name": "finance-tracker-form",
+  "version": "1.0.0",
+  "description": "Finance tracker form for Railway deployment",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx http-server -p $PORT -a 0.0.0.0 .",
+    "build": "echo 'Static site - no build needed'"
+  },
+  "dependencies": {
+    "http-server": "^14.1.1"
+  },
+  "engines": {
+    "node": ">=16"
+  }
+}
