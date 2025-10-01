@@ -114,9 +114,11 @@
         .status {
             text-align: center;
             margin-top: 20px;
-            padding: 10px;
+            padding: 15px;
             border-radius: 6px;
             display: none;
+            white-space: pre-line;
+            line-height: 1.6;
         }
         
         .status.success {
@@ -176,14 +178,18 @@
         }
         
         function showStatus(message, isError = false) {
+            console.log('showStatus appelé avec:', message);
             const statusDiv = document.getElementById('status');
+            console.log('statusDiv:', statusDiv);
             statusDiv.textContent = message;
             statusDiv.className = `status ${isError ? 'error' : 'success'}`;
             statusDiv.style.display = 'block';
             
+            console.log('Style appliqué:', statusDiv.style.display, statusDiv.className);
+            
             setTimeout(() => {
                 statusDiv.style.display = 'none';
-            }, 3000);
+            }, 5000);
         }
         
         document.getElementById('financeForm').addEventListener('submit', async function(e) {
@@ -198,6 +204,9 @@
             button.disabled = true;
             
             try {
+                console.log('Envoi vers:', WEBHOOK_URL);
+                console.log('Message:', message);
+                
                 const response = await fetch(WEBHOOK_URL, {
                     method: 'POST',
                     headers: {
@@ -209,14 +218,31 @@
                     })
                 });
                 
+                console.log('Status:', response.status);
+                console.log('Content-Type:', response.headers.get('content-type'));
+                
                 if (response.ok) {
-                    showStatus('✅ Transaction enregistrée avec succès!');
+                    let displayMessage;
+                    const contentType = response.headers.get('content-type');
+                    
+                    if (contentType && contentType.includes('application/json')) {
+                        const data = await response.json();
+                        console.log('Données JSON reçues:', data);
+                        displayMessage = data.message || JSON.stringify(data);
+                    } else {
+                        const textData = await response.text();
+                        console.log('Données texte reçues:', textData);
+                        displayMessage = textData;
+                    }
+                    
+                    console.log('Message à afficher:', displayMessage);
+                    showStatus(displayMessage || '✅ Transaction enregistrée avec succès!');
                     document.getElementById('message').value = '';
                 } else {
                     throw new Error(`Erreur HTTP: ${response.status}`);
                 }
             } catch (error) {
-                console.error('Erreur:', error);
+                console.error('Erreur complète:', error);
                 showStatus('❌ Erreur lors de l\'envoi. Vérifiez votre connexion.', true);
             } finally {
                 button.textContent = originalText;
